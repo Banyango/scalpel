@@ -9,7 +9,7 @@
     {
       "name": "scalpel",
       "description": "Surgical precision skills for AI-assisted development: focused workflows, careful implementation, and disciplined delivery",
-      "version": "0.1.4",
+      "version": "0.1.5",
       "source": "./",
       "author": {
         "name": "Kyle Reczek",

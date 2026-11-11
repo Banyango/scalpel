@@ -95,3 +95,10 @@ Create the missing plan files — list them so the user can see what was added.
 - Use Code examples when possible to illustrate the plan, but do not include full implementations.
 - Be sure to use Markdown formatting for code snippets, file paths, and filenames to make the plan easy to read.
 - When multiple steps are required to implement a plan, break them down into a ordered numbered list for clarity.
+- Start each numbered step that changes existing code with a line anchor into the plan's `file`: `[L<n>]` for one line, or `[L<start>-<end>]` for a range, e.g. `1. [L42-58] Update existing assertions in test_parse()`. Editors can parse the anchor to jump to that line.
+  - Read the target file to get the line numbers. Never guess them.
+  - Line numbers refer to the file as it is when the plan is written, not after earlier steps are applied.
+  - For an insertion, anchor to the line the new code goes after.
+  - Steps with no meaningful location (`type: add` files, new files, general notes) get no anchor.
+  - Keep naming the symbol (function, class, test) in the step text, so the step can still be found if the lines have shifted.
+  - When re-evaluating an existing plan, refresh any anchors that no longer point at the code the step describes.
