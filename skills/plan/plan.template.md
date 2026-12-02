@@ -1,27 +1,34 @@
 ---
-file: the filename of the file to be changed
-type: the type of change (add | modify | move | delete)
+file: path/to/target/file
+type: add | modify | move | delete
+impact: low | medium | high
+step: 1  # position in the review reading order across all plans
 ---
 
-## Summary
+## Why
 
-Why this change is being made.
+One sentence: what this change achieves.
 
-## Content
+## Risks
 
-```lanugage
-// The code to be added or changed. Be sure to keep this razor focused on the specific change, and do not include unrelated code.
-// If possible just use ... for code that is not relevant to the change.
-// add multiple code blocks if needed, and use the appropriate language for syntax highlighting.
-```
+<!-- Omit this section entirely when impact is low and nothing below applies. -->
+- **Breaks:** callers, contracts, or behavior that change for existing users of this file. Name them.
+- **Depends on:** other plans that must land first or together.
+- **Watch:** the one or two things most likely to go wrong (data loss, ordering, concurrency, migration, security).
 
-## Key Details
+## Steps
 
-- Things that a reviewer or implementer should pay attention to.
-- Any non-obvious constraints, invariants, or decisions the implementer needs to know.
-- Edge cases to handle.
+1. [L12] Rename `old_name` → `new_name`.
+2. [L40-58] **Core change** — rewrite `parse()` to stream instead of buffer:
 
-## Acceptance Criteria
+   ```language
+   def parse(stream):
+       for chunk in stream:   # was: data = stream.read()
+           ...
+   ```
 
-- [ ] Describe the first observable outcome that confirms the change is correct.
-- [ ] Add one criterion per checkable behaviour.
+3. [L90] Update the docstring for `parse()`.
+
+## Done When
+
+- [ ] One observable behavior per line that proves the change works.

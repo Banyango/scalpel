@@ -39,16 +39,16 @@ Read every plan file found. Before proceeding, resolve the target for each plan:
 
 Process the plan files.
 
-1. Read the plan's `## Change` and `type` field in full
+1. Read the plan in full: `type`, `## Risks`, `## Steps`, and `## Done When`
 2. Execute based on `type`:
 
 | `type`   | Action                                                                                                                           |
 |----------|----------------------------------------------------------------------------------------------------------------------------------|
 | `add`    | Create the target file with the described content. If the file already exists, stop and ask the user before overwriting.         |
 | `modify` | Read the current contents of the target file, then apply the change exactly as described.                                        |
-| `move`   | Move the target file to the path described in `## Change`. Update any imports or references only if the plan explicitly says to. |
+| `move`   | Move the target file to the path described in `## Steps`. Update any imports or references only if the plan explicitly says to. |
 | `delete` | Delete the target file. Do not delete anything else.                                                                             |
-| absent   | Treat as `modify`. Read the ## Change for more information on what to do.                                                        |
+| absent   | Treat as `modify`. Read `## Steps` for more information on what to do.                                                        |
 
 3. If the plan includes a code example, treat it as the intended implementation — match it precisely, do not rewrite it
 
