@@ -100,34 +100,37 @@ With full structure:
 ---
 file: src/app/auth.py
 type: modify
+impact: medium
+step: 1
 ---
 
-## Summary
+## Why
 
 Add GitHub OAuth login so users can authenticate without a password.
 
-## Content
+## Risks
 
-/```python
-def login_with_github(code: str) -> User:
-    token = exchange_code(code)
-    profile = fetch_github_profile(token)
-    return User.from_github(profile)
-/```
+- **Depends on:** `src/app/oauth.py` plan (adds `exchange_code`).
 
-## Key Details
+## Steps
 
-- `exchange_code` is already implemented in `oauth.py` — reuse it, don't rewrite.
-- Returns a `User` object; raises `AuthError` on failure.
+1. [L12] Import `exchange_code` from `oauth.py`.
+2. [L40] **Core change** — add `login_with_github()` after `login()`:
 
-## Acceptance Criteria
+   /```python
+   def login_with_github(code: str) -> User:
+       token = exchange_code(code)
+       return User.from_github(fetch_github_profile(token))
+   /```
+
+## Done When
 
 - [ ] A valid OAuth code returns a populated `User` object.
 - [ ] An invalid code raises `AuthError`.
 ```
 
 The `file` field names the target. The `type` field is optional; if omitted, it defaults to `modify`. If the target file
-does not exist, Scalpel will create it.
+does not exist, Scalpel will create it. You can leave out `impact` and `step`: `/scalpel:plan` fills them in.
 
 ### 2. Evaluate your plans
 
@@ -139,6 +142,10 @@ does not exist, Scalpel will create it.
 
 Scalpel reads all `.plan` files, checks them against your project standards (`AGENTS.md` / `CLAUDE.md`), flags anything
 misaligned or missing, and creates any missing plan files needed to meet your objective.
+
+It also sets each plan's `step` field to put the plans in the order a reviewer should read them: the high-impact core
+change first, then the code it touches in call-path order, then mechanical changes (renames, imports, docs) last.
+`step` is reading order only. Dependencies that decide which plan must land first go in `## Risks` as **Depends on:**.
 
 Iterate on your `.plan` files until the evaluation is clean.
 
@@ -227,29 +234,38 @@ It only enforces what is explicitly written in those files. It will not invent p
 
 ```markdown
 ---
-file: path/to/target/file.py   # required — the file to modify
-type: add | modify | move | delete
+file: path/to/target/file.py   # required: the file to change
+type: add | modify | move | delete   # defaults to modify
+impact: low | medium | high    # set by /scalpel:plan if omitted
+step: 1                        # review reading order across all plans; set by /scalpel:plan
 ---
 
-## Summary
+## Why
 
-Why this change is being made.
+One sentence: what this change achieves.
 
-## Content
+## Risks
 
-/```language
-// The code to be added or changed.
-/```
+- **Breaks:** callers, contracts, or behavior that change. (Omit the section if nothing applies.)
+- **Depends on:** other plans that must land first or together.
+- **Watch:** the one or two things most likely to go wrong.
 
-## Key Details
+## Steps
 
-- Non-obvious constraints, invariants, or decisions the implementer needs to know.
-- Edge cases to handle.
+1. [L12] Mechanical step, one line.
+2. [L40-58] **Core change**: short snippet showing only the delta.
 
-## Acceptance Criteria
+## Done When
 
 - [ ] Observable outcome that confirms the change is correct.
 ```
+
+| Field | Meaning |
+|-------|---------|
+| `file` | Target file. Defaults to the plan's own path with `.plan` removed. |
+| `type` | Kind of change. Defaults to `modify`. |
+| `impact` | `high` breaks a contract, touches data, or other plans depend on it; `medium` changes contained behavior; `low` is mechanical. |
+| `step` | Position in the review reading order. Unique, starting at `1`. Read plans in ascending `step` to follow the change from its core outward. Does not control implementation order. |
 
 ## License
 
